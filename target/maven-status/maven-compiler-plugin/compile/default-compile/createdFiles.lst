@@ -1,0 +1,6 @@
+com/websocket/SpringWebSocketApplication.class
+com/websocket/SoccerEventGenerator.class
+com/websocket/SoccerEventBroadcaster.class
+com/websocket/WebSocketConfig.class
+com/websocket/ChatWebSocketHandler.class
+com/websocket/SoccerEvent.class

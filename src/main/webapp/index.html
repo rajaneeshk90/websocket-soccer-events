@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Live Events</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .matches-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+        
+        .matches-section h2 {
+            color: #1e3c72;
+            margin-top: 0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+        }
+        
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .match-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .match-info {
+            flex: 1;
+        }
+        
+        .match-teams {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .match-status {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .team-select-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+        
+        .select-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .select-btn:hover {
+            background: #218838;
+        }
+        
+        .deselect-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .deselect-btn:hover {
+            background: #c82333;
+        }
+        
+        .events-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+        
+        .events-section h2 {
+            color: #1e3c72;
+            margin-top: 0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+        }
+        
+        .events-container {
+            height: 500px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .event-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .event-goal { border-left-color: #28a745; }
+        .event-card { border-left-color: #ffc107; }
+        .event-foul { border-left-color: #fd7e14; }
+        .event-substitute { border-left-color: #17a2b8; }
+        .event-chance { border-left-color: #6f42c1; }
+        .event-miss { border-left-color: #e83e8c; }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .event-type {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+        
+        .event-time {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .event-description {
+            color: #333;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+        
+        .event-team {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .status-bar {
+            background: #e9ecef;
+            padding: 15px 30px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .connection-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+        
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .selected-teams {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .team-tag {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin: 2px;
+            font-size: 0.8em;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚽ Live Soccer Events</h1>
+            <p>Select your favorite teams to receive real-time match updates</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="matches-section">
+                <h2>🏟️ Available Matches</h2>
+                <div id="matchesList">
+                    <p>Loading matches...</p>
+                </div>
+            </div>
+            
+            <div class="events-section">
+                <h2>📺 Live Events</h2>
+                <div class="events-container" id="eventsContainer">
+                    <p style="text-align: center; color: #666; margin-top: 50px;">
+                        Select teams to start receiving live events
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="connection-status" id="connectionStatus">Connecting...</div>
+            <div class="selected-teams" id="selectedTeams"></div>
+        </div>
+    </div>
+
+    <script>
+        let websocket;
+        let selectedTeams = new Set();
+        
+        function connect() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/chat`;
+            
+            websocket = new WebSocket(wsUrl);
+            
+            websocket.onopen = function(event) {
+                updateConnectionStatus(true);
+                console.log('WebSocket connected');
+                
+                // Set user ID and request matches
+                websocket.send('USER_ID:user_' + Date.now());
+                websocket.send('GET_MATCHES');
+            };
+            
+            websocket.onmessage = function(event) {
+                handleMessage(event.data);
+            };
+            
+            websocket.onclose = function(event) {
+                updateConnectionStatus(false);
+                console.log('WebSocket disconnected');
+                
+                // Try to reconnect after 3 seconds
+                setTimeout(connect, 3000);
+            };
+            
+            websocket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+        }
+        
+        function handleMessage(message) {
+            console.log('Received:', message);
+            
+            if (message.startsWith('AVAILABLE_MATCHES:')) {
+                const matches = message.substring(18).split('|');
+                displayMatches(matches);
+            } else if (message.startsWith('SOCCER_EVENT:')) {
+                const eventData = JSON.parse(message.substring(13));
+                displayEvent(eventData);
+            } else if (message.startsWith('TEAM_ADDED:')) {
+                const team = message.substring(11);
+                selectedTeams.add(team);
+                updateSelectedTeamsDisplay();
+                updateMatchButtons();
+            } else if (message.startsWith('TEAM_REMOVED:')) {
+                const team = message.substring(14);
+                selectedTeams.delete(team);
+                updateSelectedTeamsDisplay();
+                updateMatchButtons();
+            } else if (message.startsWith('Welcome to Soccer Events')) {
+                // Welcome message - no action needed
+            } else {
+                // Other messages (like user join/leave notifications)
+                console.log('System message:', message);
+            }
+        }
+        
+        function displayMatches(matches) {
+            const matchesList = document.getElementById('matchesList');
+            matchesList.innerHTML = '';
+            
+            matches.forEach(match => {
+                const [homeTeam, awayTeam] = match.split(' vs ');
+                const matchDiv = document.createElement('div');
+                matchDiv.className = 'match-item';
+                matchDiv.innerHTML = `
+                    <div class="match-info">
+                        <div class="match-teams">${homeTeam} vs ${awayTeam}</div>
+                        <div class="match-status">Live Match</div>
+                    </div>
+                    <div class="match-actions">
+                        <button class="team-select-btn select-btn" onclick="selectTeam('${homeTeam}')" data-team="${homeTeam}">
+                            Select ${homeTeam}
+                        </button>
+                        <button class="team-select-btn select-btn" onclick="selectTeam('${awayTeam}')" data-team="${awayTeam}">
+                            Select ${awayTeam}
+                        </button>
+                    </div>
+                `;
+                matchesList.appendChild(matchDiv);
+            });
+            
+            updateMatchButtons();
+        }
+        
+        function selectTeam(team) {
+            if (selectedTeams.has(team)) {
+                websocket.send('DESELECT_TEAM:' + team);
+            } else {
+                websocket.send('SELECT_TEAM:' + team);
+            }
+        }
+        
+        function updateMatchButtons() {
+            const buttons = document.querySelectorAll('.team-select-btn');
+            buttons.forEach(button => {
+                const team = button.getAttribute('data-team');
+                if (selectedTeams.has(team)) {
+                    button.textContent = `Deselect ${team}`;
+                    button.className = 'team-select-btn deselect-btn';
+                } else {
+                    button.textContent = `Select ${team}`;
+                    button.className = 'team-select-btn select-btn';
+                }
+            });
+        }
+        
+        function displayEvent(eventData) {
+            const eventsContainer = document.getElementById('eventsContainer');
+            
+            // Remove the "no events" message if it exists
+            const noEventsMsg = eventsContainer.querySelector('p');
+            if (noEventsMsg && noEventsMsg.textContent.includes('Select teams')) {
+                noEventsMsg.remove();
+            }
+            
+            const eventDiv = document.createElement('div');
+            eventDiv.className = `event-item event-${eventData.eventType.toLowerCase().replace('_', '')}`;
+            
+            const eventType = eventData.eventType.replace('_', ' ').toLowerCase();
+            const eventTypeFormatted = eventType.charAt(0).toUpperCase() + eventType.slice(1);
+            
+            eventDiv.innerHTML = `
+                <div class="event-header">
+                    <span class="event-type">${eventTypeFormatted}</span>
+                    <span class="event-time">${eventData.timestamp}</span>
+                </div>
+                <div class="event-description">
+                    ${eventData.description}
+                </div>
+                <div class="event-team">${eventData.homeTeam} vs ${eventData.awayTeam}</div>
+            `;
+            
+            eventsContainer.insertBefore(eventDiv, eventsContainer.firstChild);
+            
+            // Keep only last 50 events
+            const events = eventsContainer.querySelectorAll('.event-item');
+            if (events.length > 50) {
+                events[events.length - 1].remove();
+            }
+        }
+        
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            if (connected) {
+                statusElement.textContent = '🟢 Connected';
+                statusElement.className = 'connection-status connected';
+            } else {
+                statusElement.textContent = '🔴 Disconnected';
+                statusElement.className = 'connection-status disconnected';
+            }
+        }
+        
+        function updateSelectedTeamsDisplay() {
+            const selectedTeamsDiv = document.getElementById('selectedTeams');
+            if (selectedTeams.size === 0) {
+                selectedTeamsDiv.innerHTML = 'No teams selected';
+            } else {
+                selectedTeamsDiv.innerHTML = 'Selected teams: ' + 
+                    Array.from(selectedTeams).map(team => 
+                        `<span class="team-tag">${team}</span>`
+                    ).join(' ');
+            }
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            connect();
+            updateSelectedTeamsDisplay();
+        });
+    </script>
+</body>
+</html> 
